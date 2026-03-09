@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Job #{{ job.id }} — SwissLingua{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <h1>Job #{{ job.id }} — {{ job.niche }} / {{ job.city }}</h1>
+  <span class="status {{ job.status }}">{{ job.status }}</span>
+</div>
+<div class="content">
+  <div class="panel" style="margin-bottom:24px">
+    <div class="progress-bar" style="height:6px">
+      <div class="progress-fill" id="prog-fill" style="width:{{ job.progress }}%"></div>
+    </div>
+    <div style="display:flex;gap:32px;margin-top:16px">
+      <div><span class="mono" style="color:var(--gray-400)">PROGRESS</span><br><strong id="prog-pct">{{ job.progress }}%</strong></div>
+      <div><span class="mono" style="color:var(--gray-400)">LEADS FOUND</span><br><strong class="text-green" id="leads-count">{{ job.leads_found }}</strong></div>
+      <div><span class="mono" style="color:var(--gray-400)">MAX RESULTS</span><br><strong>{{ job.max_results }}</strong></div>
+      <div><span class="mono" style="color:var(--gray-400)">STARTED</span><br><strong>{{ job.created_at.strftime('%d.%m %H:%M') if job.created_at else '—' }}</strong></div>
+      {% if job.error_msg %}<div><span class="mono" style="color:var(--red)">ERROR</span><br><span style="color:var(--red);font-size:12px">{{ job.error_msg[:80] }}</span></div>{% endif %}
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header"><span class="table-title">Leads ({{ leads|length }})</span></div>
+    <table>
+      <thead>
+        <tr><th>Business</th><th>Website</th><th>Languages</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for lead in leads %}
+        <tr>
+          <td><strong>{{ lead.business_name }}</strong><div class="mono">{{ lead.category or '' }}</div></td>
+          <td class="mono" style="font-size:11px">{{ (lead.website or '')[:45] }}{% if (lead.website or '')|length > 45 %}…{% endif %}</td>
+          <td>
+            {% for l in (lead.languages_found or "").split(",") if l %}<span class="lang-tag found">{{ l }}</span>{% endfor %}
+            {% for l in (lead.languages_missing or "").split(",") if l %}<span class="lang-tag missing">{{ l }}✗</span>{% endfor %}
+          </td>
+          <td><span class="status {{ lead.status }}">{{ lead.status }}</span></td>
+          <td><a href="/leads/{{ lead.id }}" class="btn btn-ghost btn-sm">Review →</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--gray-400)">
+          {% if job.status == 'running' %}Scraping in progress…{% else %}No leads found yet{% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+{% if job.status in ['running', 'queued'] %}
+async function poll() {
+  const r = await fetch('/api/job/{{ job.id }}/status');
+  const d = await r.json();
+  document.getElementById('prog-fill').style.width = d.progress + '%';
+  document.getElementById('prog-pct').textContent = d.progress + '%';
+  document.getElementById('leads-count').textContent = d.leads_found;
+  if (d.status === 'done' || d.status === 'failed') location.reload();
+}
+setInterval(poll, 4000);
+{% endif %}
+</script>
+{% endblock %}

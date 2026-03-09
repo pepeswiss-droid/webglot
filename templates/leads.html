@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Leads — SwissLingua{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <h1>Leads — {{ total }} total</h1>
+  <div style="display:flex;gap:8px">
+    <a href="/leads?status=all" class="btn btn-{% if status=='all' %}primary{% else %}ghost{% endif %} btn-sm">All</a>
+    <a href="/leads?status=pending" class="btn btn-{% if status=='pending' %}primary{% else %}ghost{% endif %} btn-sm">Pending</a>
+    <a href="/leads?status=approved" class="btn btn-{% if status=='approved' %}primary{% else %}ghost{% endif %} btn-sm">Approved</a>
+    <a href="/leads?status=sent" class="btn btn-{% if status=='sent' %}primary{% else %}ghost{% endif %} btn-sm">Sent</a>
+  </div>
+</div>
+
+<div class="content">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Business</th>
+          <th>Contact</th>
+          <th>Languages</th>
+          <th>Score</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lead in leads %}
+        <tr>
+          <td>
+            <strong>{{ lead.business_name }}</strong>
+            <div class="mono">{{ lead.category or '' }}</div>
+          </td>
+          <td>
+            {% if lead.email %}<div class="mono">✉ {{ lead.email[:30] }}</div>{% endif %}
+            {% if lead.phone %}<div class="mono">☎ {{ lead.phone }}</div>{% endif %}
+            {% if lead.website %}
+              <div class="mono" style="font-size:10px">
+                <a href="{{ lead.website }}" target="_blank" class="link">{{ lead.website[:35] }}{% if lead.website|length > 35 %}…{% endif %}</a>
+              </div>
+            {% endif %}
+          </td>
+          <td>
+            {% for l in (lead.languages_found or "").split(",") if l %}
+              <span class="lang-tag found">{{ l }}</span>
+            {% endfor %}
+            {% for l in (lead.languages_missing or "").split(",") if l %}
+              <span class="lang-tag missing">{{ l }}✗</span>
+            {% endfor %}
+          </td>
+          <td>
+            {% if lead.rating %}
+              <span style="color:var(--yellow);font-weight:700">★ {{ "%.1f"|format(lead.rating) }}</span>
+              <div class="mono" style="font-size:10px">{{ lead.reviews_count }} rev.</div>
+            {% endif %}
+          </td>
+          <td><span class="status {{ lead.status }}">{{ lead.status }}</span></td>
+          <td><a href="/leads/{{ lead.id }}" class="btn btn-ghost btn-sm">Review →</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;padding:48px;color:var(--gray-400)">
+          No leads in this view. Run a scrape job to find prospects.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if pages > 1 %}
+  <div style="display:flex;gap:8px;margin-top:16px;justify-content:center">
+    {% for p in range(1, pages+1) %}
+    <a href="?status={{ status }}&page={{ p }}"
+       class="btn btn-{% if p == page %}primary{% else %}ghost{% endif %} btn-sm">{{ p }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

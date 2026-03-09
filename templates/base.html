@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}SwissLingua Leads{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #E60019;
+  --red-dark: #b30014;
+  --black: #0a0a0a;
+  --gray-900: #111;
+  --gray-800: #1c1c1c;
+  --gray-700: #2a2a2a;
+  --gray-600: #3d3d3d;
+  --gray-400: #7a7a7a;
+  --gray-200: #c8c8c8;
+  --gray-100: #e8e8e8;
+  --white: #f5f5f0;
+  --green: #00c853;
+  --yellow: #ffd600;
+  --blue: #2979ff;
+
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --radius: 2px;
+  --transition: 150ms ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-display);
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 220px;
+  min-height: 100vh;
+  background: var(--gray-900);
+  border-right: 1px solid var(--gray-700);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--gray-700);
+}
+.sidebar-logo .mark {
+  display: inline-block;
+  width: 8px; height: 8px;
+  background: var(--red);
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.sidebar-logo .wordmark {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sidebar-logo .sub {
+  font-size: 10px;
+  color: var(--gray-400);
+  font-family: var(--font-mono);
+  letter-spacing: 0.15em;
+  margin-top: 2px;
+}
+
+nav { padding: 16px 0; flex: 1; }
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  color: var(--gray-400);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-left: 2px solid transparent;
+  transition: all var(--transition);
+}
+nav a:hover { color: var(--white); background: var(--gray-800); }
+nav a.active { color: var(--white); border-left-color: var(--red); background: rgba(230,0,25,0.07); }
+nav a .icon { font-size: 16px; width: 20px; text-align: center; }
+
+.sidebar-bottom {
+  padding: 16px 20px;
+  border-top: 1px solid var(--gray-700);
+  font-size: 11px;
+  color: var(--gray-400);
+  font-family: var(--font-mono);
+}
+.status-dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 6px;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  margin-left: 220px;
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 56px;
+  background: var(--gray-900);
+  border-bottom: 1px solid var(--gray-700);
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.topbar h1 {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  flex: 1;
+}
+.topbar .badge {
+  background: var(--red);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.content { padding: 32px; flex: 1; }
+
+/* ── STAT CARDS ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--gray-700);
+  border: 1px solid var(--gray-700);
+  margin-bottom: 32px;
+}
+.stat-card {
+  background: var(--gray-900);
+  padding: 24px;
+}
+.stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  font-family: var(--font-mono);
+  margin-bottom: 12px;
+}
+.stat-value {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.stat-value.red { color: var(--red); }
+.stat-value.green { color: var(--green); }
+.stat-value.yellow { color: var(--yellow); }
+.stat-sub {
+  font-size: 11px;
+  color: var(--gray-400);
+  font-family: var(--font-mono);
+  margin-top: 6px;
+}
+
+/* ── TABLES ── */
+.table-wrap {
+  background: var(--gray-900);
+  border: 1px solid var(--gray-700);
+}
+.table-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--gray-700);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.table-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  font-family: var(--font-mono);
+}
+
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  font-family: var(--font-mono);
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--gray-700);
+  background: var(--gray-800);
+}
+td {
+  padding: 14px 24px;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* ── STATUS BADGES ── */
+.status {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  padding: 3px 8px;
+}
+.status.pending { background: rgba(255,214,0,0.15); color: var(--yellow); }
+.status.approved { background: rgba(41,121,255,0.15); color: var(--blue); }
+.status.sent { background: rgba(0,200,83,0.15); color: var(--green); }
+.status.failed { background: rgba(230,0,25,0.15); color: var(--red); }
+.status.rejected { background: rgba(122,122,122,0.15); color: var(--gray-400); }
+.status.running { background: rgba(230,0,25,0.15); color: var(--red); }
+.status.done { background: rgba(0,200,83,0.15); color: var(--green); }
+.status.queued { background: rgba(255,214,0,0.15); color: var(--yellow); }
+.status.sending { background: rgba(41,121,255,0.15); color: var(--blue); }
+
+/* ── LANG TAGS ── */
+.lang-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 5px;
+  font-family: var(--font-mono);
+  margin-right: 3px;
+}
+.lang-tag.found { background: rgba(0,200,83,0.2); color: var(--green); }
+.lang-tag.missing { background: rgba(230,0,25,0.2); color: #ff6680; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  transition: all var(--transition);
+}
+.btn-primary { background: var(--red); color: white; }
+.btn-primary:hover { background: var(--red-dark); }
+.btn-ghost { background: transparent; color: var(--gray-200); border: 1px solid var(--gray-600); }
+.btn-ghost:hover { border-color: var(--white); color: var(--white); }
+.btn-green { background: var(--green); color: var(--black); }
+.btn-green:hover { opacity: 0.9; }
+.btn-sm { padding: 5px 10px; font-size: 10px; }
+
+/* ── FORMS ── */
+.form-group { margin-bottom: 20px; }
+.form-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  font-family: var(--font-mono);
+  margin-bottom: 8px;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: var(--gray-800);
+  border: 1px solid var(--gray-600);
+  color: var(--white);
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--red);
+}
+.form-textarea { resize: vertical; min-height: 160px; }
+.form-select option { background: var(--gray-800); }
+
+/* ── PANELS ── */
+.panel {
+  background: var(--gray-900);
+  border: 1px solid var(--gray-700);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  font-family: var(--font-mono);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gray-700);
+}
+
+/* ── PROGRESS BAR ── */
+.progress-bar {
+  height: 3px;
+  background: var(--gray-700);
+  width: 100%;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--red);
+  transition: width 0.5s ease;
+}
+
+/* ── GRID ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--green);
+  color: var(--black);
+  padding: 12px 20px;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  z-index: 999;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+a { color: inherit; }
+.link { color: var(--red); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.mono { font-family: var(--font-mono); font-size: 12px; color: var(--gray-400); }
+.text-red { color: var(--red); }
+.text-green { color: var(--green); }
+.text-muted { color: var(--gray-400); }
+.mb-0 { margin-bottom: 0; }
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div><span class="mark"></span><span class="wordmark">SwissLingua</span></div>
+    <div class="sub">Lead Engine v1.0</div>
+  </div>
+  <nav>
+    <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">
+      <span class="icon">◈</span> Dashboard
+    </a>
+    <a href="/jobs" class="{% if '/jobs' in request.url.path %}active{% endif %}">
+      <span class="icon">⟳</span> Scrape Jobs
+    </a>
+    <a href="/leads" class="{% if '/leads' in request.url.path %}active{% endif %}">
+      <span class="icon">◉</span> Leads
+    </a>
+    <a href="/settings" class="{% if '/settings' in request.url.path %}active{% endif %}">
+      <span class="icon">⚙</span> Settings
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <span class="status-dot"></span>System online<br>
+    <span style="margin-left:14px">CH · 4 Sprachen</span>
+  </div>
+</aside>
+
+<div class="main">
+  {% block content %}{% endblock %}
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

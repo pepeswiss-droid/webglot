@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Settings — SwissLingua{% endblock %}
+{% block content %}
+<div class="topbar">
+  <h1>Settings</h1>
+  {% if request.query_params.get('saved') %}<span class="status sent">✓ Saved</span>{% endif %}
+</div>
+<div class="content" style="max-width:720px">
+  <form action="/settings" method="post">
+
+    <div class="panel">
+      <div class="panel-title">🔑 Apify API</div>
+      <div class="form-group">
+        <label class="form-label">Apify Token</label>
+        <input type="password" name="apify_token" class="form-input"
+               value="{{ s.apify_token or '' }}"
+               placeholder="apify_api_xxxxxxxxxxxx">
+        <div class="mono" style="margin-top:6px;font-size:11px;color:var(--gray-400)">
+          Get yours at <a href="https://console.apify.com/settings/integrations" target="_blank" class="link">console.apify.com → Integrations</a> — free plan gives $5 (~500 businesses)
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">✉️ Email (SMTP)</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">SMTP Host</label>
+          <input type="text" name="smtp_host" class="form-input" value="{{ s.smtp_host or 'smtp.gmail.com' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">SMTP Port</label>
+          <input type="number" name="smtp_port" class="form-input" value="{{ s.smtp_port or 587 }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gmail Address</label>
+        <input type="email" name="smtp_user" class="form-input" value="{{ s.smtp_user or '' }}"
+               placeholder="tu@gmail.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gmail App Password</label>
+        <input type="password" name="smtp_pass" class="form-input" value="{{ s.smtp_pass or '' }}"
+               placeholder="xxxx xxxx xxxx xxxx">
+        <div class="mono" style="margin-top:6px;font-size:11px;color:var(--gray-400)">
+          Use a <a href="https://myaccount.google.com/apppasswords" target="_blank" class="link">Gmail App Password</a> — not your regular password. 2FA must be enabled.
+        </div>
+      </div>
+      <div class="form-group mb-0">
+        <label class="form-label">From Name / Email</label>
+        <input type="text" name="smtp_from" class="form-input" value="{{ s.smtp_from or '' }}"
+               placeholder="Tu Nombre <tu@gmail.com>">
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">⚙️ Automation</div>
+      <div style="background:rgba(41,121,255,0.08);border:1px solid rgba(41,121,255,0.3);padding:12px 16px;margin-bottom:20px;font-size:12px;line-height:1.7;color:var(--gray-200)">
+        ✋ <strong>Manual approval mode.</strong> Flow: Scrape → Pending → Review & edit message → Approve → Send. Nothing sends without your explicit click.
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Daily Send Limit</label>
+          <input type="number" name="daily_limit" class="form-input"
+                 value="{{ s.daily_limit or 20 }}" min="1" max="200">
+          <div class="mono" style="margin-top:6px;font-size:11px;color:var(--gray-400)">
+            Safety brake — max sends per day
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Daily Scrape Hour (UTC)</label>
+          <input type="number" name="schedule_hour" class="form-input"
+                 value="{{ s.schedule_hour or 9 }}" min="0" max="23">
+          <div class="mono" style="margin-top:6px;font-size:11px;color:var(--gray-400)">
+            Auto-scrape runs at this hour daily
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;padding:14px">
+      💾 Save Settings
+    </button>
+  </form>
+
+  <div class="panel" style="margin-top:24px">
+    <div class="panel-title">📋 Render Deploy Checklist</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      {% set checks = [
+        ("1. Create Apify account (free)", "https://apify.com"),
+        ("2. Create GitHub repo and push the code", "https://github.com/new"),
+        ("3. Create Render account (free)", "https://render.com"),
+        ("4. New Web Service → connect GitHub repo", "https://dashboard.render.com"),
+        ("5. Render auto-detects Dockerfile → Deploy", "#"),
+        ("6. Paste Apify token above + Save", "#"),
+        ("7. Configure Gmail App Password above", "https://myaccount.google.com/apppasswords"),
+        ("8. Go to Scrape Jobs → launch first search", "/jobs"),
+        ("9. Review leads → Approve → Send", "/leads"),
+      ] %}
+      {% for step, url in checks %}
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:20px;height:20px;border:1px solid var(--gray-600);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px"></div>
+        {% if url not in ["#"] %}
+          <a href="{{ url }}" target="_blank" class="link" style="font-size:13px">{{ step }}</a>
+        {% else %}
+          <span style="font-size:13px;color:var(--gray-200)">{{ step }}</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

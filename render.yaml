@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: swisslingua-leads
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:////data/swisslingua.db
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PORT
+        value: 8000
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SwissLingua{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <h1>Dashboard</h1>
+  <a href="/jobs" class="btn btn-primary">+ New Scrape Job</a>
+</div>
+
+<div class="content">
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Leads</div>
+      <div class="stat-value">{{ total_leads }}</div>
+      <div class="stat-sub">businesses found</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pending Review</div>
+      <div class="stat-value yellow">{{ pending_leads }}</div>
+      <div class="stat-sub">awaiting your approval</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Messages Sent</div>
+      <div class="stat-value green">{{ sent_leads }}</div>
+      <div class="stat-sub">outreach delivered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Revenue Potential</div>
+      <div class="stat-value red">{{ "{:,}".format(potential_revenue) }}</div>
+      <div class="stat-sub">CHF @ 2.500 each</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+
+    <!-- Quick Scrape -->
+    <div class="panel">
+      <div class="panel-title">⟳ Quick Scrape Job</div>
+      <form action="/jobs/create" method="post">
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <select name="city" class="form-select">
+            <option value="Zürich">Zürich</option>
+            <option value="Bern">Bern</option>
+            <option value="Basel">Basel</option>
+            <option value="Geneva">Genève</option>
+            <option value="Lausanne">Lausanne</option>
+            <option value="Lugano">Lugano</option>
+            <option value="St. Gallen">St. Gallen</option>
+            <option value="Winterthur">Winterthur</option>
+            <option value="Luzern">Luzern</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Business Niche</label>
+          <input type="text" name="niche" class="form-input" 
+                 placeholder="e.g. Restaurant, Zahnarzt, Hotel, Anwalt..."
+                 list="niches-list">
+          <datalist id="niches-list">
+            <option value="Restaurant">
+            <option value="Zahnarzt">
+            <option value="Hotel">
+            <option value="Anwalt">
+            <option value="Immobilien">
+            <option value="Physiotherapie">
+            <option value="Arzt">
+            <option value="Coiffeur">
+            <option value="Apotheke">
+            <option value="Café">
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Results</label>
+          <input type="number" name="max_results" value="100" min="10" max="500" class="form-input">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">
+          Launch Scrape →
+        </button>
+      </form>
+    </div>
+
+    <!-- Recent Jobs -->
+    <div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <span class="table-title">Recent Jobs</span>
+          <a href="/jobs" class="btn btn-ghost btn-sm">View All</a>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Job</th>
+              <th>Status</th>
+              <th>Leads</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs %}
+            <tr>
+              <td>
+                <a href="/jobs/{{ job.id }}" class="link" style="font-weight:600">
+                  {{ job.niche }}
+                </a>
+                <div class="mono">{{ job.city }}</div>
+              </td>
+              <td><span class="status {{ job.status }}">{{ job.status }}</span></td>
+              <td><strong>{{ job.leads_found }}</strong></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" style="color:var(--gray-400);text-align:center;padding:32px">
+              No jobs yet. Launch your first scrape →
+            </td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Recent Leads -->
+  <div class="table-wrap" style="margin-top:0">
+    <div class="table-header">
+      <span class="table-title">Recent Leads</span>
+      <a href="/leads" class="btn btn-ghost btn-sm">View All →</a>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Business</th>
+          <th>City</th>
+          <th>Languages</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lead in recent_leads %}
+        <tr>
+          <td>
+            <strong>{{ lead.business_name }}</strong>
+            {% if lead.website %}<div class="mono">{{ lead.website[:40] }}{% if lead.website|length > 40 %}...{% endif %}</div>{% endif %}
+          </td>
+          <td class="mono">{{ lead.city }}</td>
+          <td>
+            {% for l in (lead.languages_found or "").split(",") if l %}
+              <span class="lang-tag found">{{ l }}</span>
+            {% endfor %}
+            {% for l in (lead.languages_missing or "").split(",") if l %}
+              <span class="lang-tag missing">{{ l }}✗</span>
+            {% endfor %}
+          </td>
+          <td><span class="status {{ lead.status }}">{{ lead.status }}</span></td>
+          <td>
+            <a href="/leads/{{ lead.id }}" class="btn btn-ghost btn-sm">Review</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="color:var(--gray-400);text-align:center;padding:32px">
+          No leads yet — run a scrape job to find prospects.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Live stats refresh every 30s
+setInterval(async () => {
+  const r = await fetch('/api/stats');
+  const d = await r.json();
+  // Update silently in background
+}, 30000);
+</script>
+{% endblock %}

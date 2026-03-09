@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Scrape Jobs — SwissLingua{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <h1>Scrape Jobs</h1>
+</div>
+
+<div class="content">
+
+  <div class="grid-2" style="margin-bottom:32px">
+    <div class="panel mb-0">
+      <div class="panel-title">+ New Job</div>
+      <form action="/jobs/create" method="post">
+        <div class="form-group">
+          <label class="form-label">City / Region</label>
+          <select name="city" class="form-select">
+            <option>Zürich</option><option>Bern</option><option>Basel</option>
+            <option>Geneva</option><option>Lausanne</option><option>Lugano</option>
+            <option>St. Gallen</option><option>Winterthur</option><option>Luzern</option>
+            <option>Zug</option><option>Thun</option><option>Chur</option>
+            <option>Fribourg</option><option>Neuchâtel</option><option>Sion</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Business Niche</label>
+          <input type="text" name="niche" class="form-input" required
+                 placeholder="Restaurant, Zahnarzt, Hotel...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Results (10–500)</label>
+          <input type="number" name="max_results" value="100" min="10" max="500" class="form-input">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">
+          🚀 Launch Scrape Job
+        </button>
+      </form>
+    </div>
+
+    <div class="panel mb-0">
+      <div class="panel-title">⚡ Suggested Searches</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        {% set suggestions = [
+          ("Zürich","Restaurant"),("Zürich","Zahnarzt"),("Zürich","Hotel"),
+          ("Bern","Anwalt"),("Bern","Arzt"),("Geneva","Hotel"),
+          ("Basel","Physiotherapie"),("Lugano","Immobilien"),("Lausanne","Café"),
+        ] %}
+        {% for city, niche in suggestions %}
+        <form action="/jobs/create" method="post" style="display:inline">
+          <input type="hidden" name="city" value="{{ city }}">
+          <input type="hidden" name="niche" value="{{ niche }}">
+          <input type="hidden" name="max_results" value="100">
+          <button type="submit" class="btn btn-ghost" style="width:100%;justify-content:space-between">
+            <span>{{ niche }}</span>
+            <span class="mono" style="font-size:11px;color:var(--gray-400)">{{ city }}</span>
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <span class="table-title">All Jobs ({{ jobs|length }})</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Niche</th>
+          <th>City</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Leads</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr id="job-{{ job.id }}">
+          <td class="mono">{{ job.id }}</td>
+          <td><strong>{{ job.niche }}</strong></td>
+          <td class="mono">{{ job.city }}</td>
+          <td><span class="status {{ job.status }}">{{ job.status }}</span></td>
+          <td style="width:120px">
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:{{ job.progress }}%"></div>
+            </div>
+            <div class="mono" style="margin-top:4px">{{ job.progress }}%</div>
+          </td>
+          <td><strong class="text-green">{{ job.leads_found }}</strong></td>
+          <td class="mono" style="font-size:11px">{{ job.created_at.strftime('%d.%m %H:%M') if job.created_at else '' }}</td>
+          <td>
+            <a href="/jobs/{{ job.id }}" class="btn btn-ghost btn-sm">View →</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;padding:48px;color:var(--gray-400)">
+          No jobs yet. Launch your first scrape above.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Poll running jobs
+async function pollJobs() {
+  const rows = document.querySelectorAll('[id^="job-"]');
+  for (const row of rows) {
+    const jobId = row.id.replace('job-', '');
+    const statusEl = row.querySelector('.status');
+    if (statusEl && ['running', 'queued'].includes(statusEl.textContent.trim())) {
+      const r = await fetch(`/api/job/${jobId}/status`);
+      const d = await r.json();
+      statusEl.textContent = d.status;
+      statusEl.className = `status ${d.status}`;
+      const fill = row.querySelector('.progress-fill');
+      if (fill) fill.style.width = d.progress + '%';
+      if (d.status === 'done') location.reload();
+    }
+  }
+}
+setInterval(pollJobs, 5000);
+</script>
+{% endblock %}
